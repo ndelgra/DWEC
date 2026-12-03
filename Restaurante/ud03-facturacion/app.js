@@ -48,6 +48,7 @@ console.log(factura.concepto);
 factura.hora = "21:00";
 //Eliminar una propiedad
 delete factura.fecha;
+delete factura.hora;
 //Cambiar el valor de una propiedad
 factura.precioUnitario = 10;
 
@@ -55,10 +56,43 @@ factura.precioUnitario = 10;
 const importe = factura.unidades * factura.precioUnitario;
 
 pintarFicha("#ficha-principal", `Factura ${factura.numero}`, {
-  Fecha: factura.fecha,
   Cliente: factura.cliente.nombreCliente,
   Concepto: factura.concepto,
   Unidades: factura.unidades,
   "Precio unitario": `${factura.precioUnitario} ${configuracion.moneda}`, // Clave con espacio: va entre comillas
-  Importe: `${importe} ${configuracion.moneda}`
+  Importe: `${importe} ${configuracion.moneda}`,
+  Mesa: `${factura.mesa.numero} ${factura.mesa.zona}`
 });
+
+//Asignar factura a un alias y comprobar que son lo mismo
+const alias = factura;
+console.log(factura === alias);
+
+//Crear una copia superficial (Se copia la referencia al objeto anidado original)
+const copiaSuperficial = {...factura};
+console.log(copiaSuperficial.cliente === factura.cliente);
+
+//duplicado con structuredClone
+const duplicado = structuredClone(factura);
+
+//Cambiar algunos datos al duplicado
+duplicado.unidades = 30;
+duplicado.cliente.nombreCliente = "Paco";
+
+
+/*Mostramos la nueva factura, la ficha principal no ha cambiado. una copia
+superficial no sería suficiente porque al conservar la referencia al objeto anidado
+cambiar algún dato del cliente haría que se cambie en ambas facturas*/
+const importe2 = duplicado.unidades * duplicado.precioUnitario;
+
+pintarFicha("#oferta", `duplicado ${duplicado.numero}`, {
+  Cliente: duplicado.cliente.nombreCliente,
+  Concepto: duplicado.concepto,
+  Unidades: duplicado.unidades,
+  "Precio unitario": `${duplicado.precioUnitario} ${configuracion.moneda}`, // Clave con espacio: va entre comillas
+  Importe: `${importe2} ${configuracion.moneda}`,
+  Mesa: `${duplicado.mesa.numero} ${duplicado.mesa.zona}`
+});
+
+console.log(copiaSuperficial.cliente === factura.cliente);
+console.log(duplicado.cliente === factura.cliente);
