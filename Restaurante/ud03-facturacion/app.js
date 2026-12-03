@@ -12,14 +12,15 @@ mostrarEstado("app.js cargado correctamente");
 
 //Creamos objeto configuracion
 const configuracion = Object.freeze ({
-    iva:  10,
+    iva:  0.10,
     moneda: "€"
 });
 
 //agregamos constantes para añadirlas en un objeto
 const nombre = "Sushisom"
 const ciudad = "Jaén"
-const restaurante = {nombre, ciudad};
+const nif = "77834551C"
+const restaurante = {nombre, ciudad, nif};
 
 //Creamos objeto factura con la exigencia de restaurante
 const factura = {
@@ -47,7 +48,6 @@ console.log(factura.concepto);
 //Crear una propiedad
 factura.hora = "21:00";
 //Eliminar una propiedad
-delete factura.fecha;
 delete factura.hora;
 //Cambiar el valor de una propiedad
 factura.precioUnitario = 10;
@@ -96,3 +96,90 @@ pintarFicha("#oferta", `duplicado ${duplicado.numero}`, {
 
 console.log(copiaSuperficial.cliente === factura.cliente);
 console.log(duplicado.cliente === factura.cliente);
+
+//Creamos objeto operaciones con sus métodos usando this.
+const operaciones = {
+
+    calcularBase() {
+        return this.unidades * this.precioUnitario;
+    },
+
+    calcularIva() {
+        /* He decidido co usar this.iva para manener coherencia y reutilizar la variable,
+        al final, las unidades y precio unitario pueden variar entre ejecuciones,
+        pero el IVA siempre será el mismo */
+        return this.calcularBase() * (configuracion.iva);
+    },
+
+    calcularTotal() {
+        return this.calcularBase() + this.calcularIva();
+    }
+}
+
+// Asignamos los métodos de operaciones a factura y duplicado.
+factura.calcularBase = operaciones.calcularBase;
+factura.calcularIva = operaciones.calcularIva;
+factura.calcularTotal = operaciones.calcularTotal;
+
+duplicado.calcularBase = operaciones.calcularBase;
+duplicado.calcularIva = operaciones.calcularIva;
+duplicado.calcularTotal = operaciones.calcularTotal;
+
+//Mostrar las fichas agrupadas en una función
+function pintarFacturas() {
+  pintarFicha("#ficha-principal", `Factura ${factura.numero}`, {
+  Fecha: factura.fecha,
+  NIF: `${restaurante.nif}`,
+  Ciudad: `${restaurante.ciudad}`, 
+  Cliente: factura.cliente.nombreCliente,
+  Concepto: factura.concepto,
+  Unidades: factura.unidades,
+  "Precio unitario": `${factura.precioUnitario} ${configuracion.moneda}`, // Clave con espacio: va entre comillas
+  Importe: `${factura.calcularBase()} ${configuracion.moneda}`,
+  Mesa: `${factura.mesa.numero} ${factura.mesa.zona}`,
+  IVA: `${factura.calcularIva()} ${configuracion.moneda}`,
+  Total: `${factura.calcularTotal()} ${configuracion.moneda}`,
+  División: `${factura.division}`
+});
+
+  pintarFicha("#oferta", `duplicado ${duplicado.numero}`, {
+  Fecha: duplicado.fecha,
+  NIF: `${restaurante.nif}`,
+  Ciudad: `${restaurante.ciudad}`, 
+  Cliente: duplicado.cliente.nombreCliente,
+  Concepto: duplicado.concepto,
+  Unidades: duplicado.unidades,
+  "Precio unitario": `${duplicado.precioUnitario} ${configuracion.moneda}`, // Clave con espacio: va entre comillas
+  Importe: `${duplicado.calcularBase()} ${configuracion.moneda}`,
+  Mesa: `${duplicado.mesa.numero} ${duplicado.mesa.zona}`,
+  IVA: `${duplicado.calcularIva()} ${configuracion.moneda}`,
+  Total: `${duplicado.calcularTotal()} ${configuracion.moneda}`,
+  División: `${duplicado.division}`
+});
+
+}
+
+pintarFacturas();
+
+//Al pulsar recalcular sumamos una unidad a la factura y volvemos a mostrar el total.
+const recalcular = document.getElementById("recalcular");
+
+recalcular.addEventListener("click", () => {
+    factura.unidades++;
+    pintarFacturas();
+    mostrarEstado(`Total recalculado: ${factura.calcularTotal()} ${configuracion.moneda}`);
+})
+
+/* (addEventListener("click", factura.calcularTotal))
+Esa línea está mal porque el navegador llama a la función usando this, entonces no tiene
+calcularBase()*/
+
+
+//Exigencia propia del restaurante
+factura.comensales = 2;factura.calcularPorComensal = calcularPorComensal();
+//Añado la nueva operación como función al objeto operaciones
+operaciones.calcularPorComensal = function() {
+    factura.division = factura.calcularTotal() / factura.comensales;
+    pintarFacturas();
+};
+
