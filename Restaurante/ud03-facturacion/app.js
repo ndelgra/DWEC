@@ -139,7 +139,7 @@ function pintarFacturas() {
   Mesa: `${factura.mesa.numero} ${factura.mesa.zona}`,
   IVA: `${factura.calcularIva()} ${configuracion.moneda}`,
   Total: `${factura.calcularTotal()} ${configuracion.moneda}`,
-  División: `${factura.division}`
+  División: `${factura.division} ${configuracion.moneda}`
 });
 
   pintarFicha("#oferta", `duplicado ${duplicado.numero}`, {
@@ -154,7 +154,7 @@ function pintarFacturas() {
   Mesa: `${duplicado.mesa.numero} ${duplicado.mesa.zona}`,
   IVA: `${duplicado.calcularIva()} ${configuracion.moneda}`,
   Total: `${duplicado.calcularTotal()} ${configuracion.moneda}`,
-  División: `${duplicado.division}`
+  División: `${duplicado.division} ${configuracion.moneda}`
 });
 
 }
@@ -175,11 +175,24 @@ Esa línea está mal porque el navegador llama a la función usando this, entonc
 calcularBase()*/
 
 
-//Exigencia propia del restaurante
-factura.comensales = 2;factura.calcularPorComensal = calcularPorComensal();
-//Añado la nueva operación como función al objeto operaciones
+// Exigencia propia del restaurante
 operaciones.calcularPorComensal = function() {
-    factura.division = factura.calcularTotal() / factura.comensales;
-    pintarFacturas();
+    this.division = this.calcularTotal() / this.comensales;
 };
 
+factura.comensales = 2;
+factura.calcularPorComensal = operaciones.calcularPorComensal;
+factura.calcularPorComensal();
+
+duplicado.comensales = 2;
+duplicado.calcularPorComensal = operaciones.calcularPorComensal;
+duplicado.calcularPorComensal();
+
+pintarFacturas();
+
+recalcular.addEventListener("click", () => {
+    factura.unidades++;
+    factura.calcularPorComensal();
+    pintarFacturas();
+    mostrarEstado(`Total recalculado: ${factura.calcularTotal()} ${configuracion.moneda}`);
+});
