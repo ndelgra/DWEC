@@ -196,3 +196,6 @@ recalcular.addEventListener("click", () => {
     pintarFacturas();
     mostrarEstado(`Total recalculado: ${factura.calcularTotal()} ${configuracion.moneda}`);
 });
+
+// console.log(configuracion.pais.idioma);
+console.log(configuracion.moneda?.idioma??"LOQUESEA");
